@@ -1,0 +1,108 @@
+syntax = "proto3";
+
+package analytics.api.v1;
+
+option go_package = "github.com/artemch2003/analytics-service/internal/pb/analytics_api;analytics_api";
+
+import "google/api/annotations.proto";
+import "models/analytics_model.proto";
+
+message GetDashboardRequest {
+  string athlete_id = 1;
+  string range = 2; // week|month
+  string from = 3; // ISO-8601
+  string to = 4; // ISO-8601
+}
+
+message GetDashboardResponse {
+  string athlete_id = 1;
+  string range = 2;
+  string from = 3;
+  string to = 4;
+  analytics.models.v1.DashboardTotals totals = 5;
+  repeated analytics.models.v1.DashboardByDayItem by_day = 6;
+  repeated analytics.models.v1.DashboardNote notes = 7;
+}
+
+message GetMetricsRequest {
+  string athlete_id = 1;
+  string from = 2;
+  string to = 3;
+}
+
+message GetMetricsResponse {
+  repeated analytics.models.v1.Metric items = 1;
+}
+
+message GetPlanRequest {
+  string athlete_id = 1;
+  string week_start = 2; // ISO-8601
+}
+
+message GetPlanResponse {
+  string athlete_id = 1;
+  string week_start = 2;
+  repeated analytics.models.v1.PlanItem items = 3;
+  string generated_at = 4;
+}
+
+message RecomputePlanRequest {
+  string athlete_id = 1;
+  string week_start = 2;
+}
+
+message RecomputePlanResponse {
+  bool ok = 1;
+}
+
+message InternalRecomputeRequest {
+  string athlete_id = 1;
+  string from = 2;
+  string to = 3;
+}
+
+message InternalRecomputeResponse {
+  bool ok = 1;
+}
+
+// AnalyticsService — чтение дашбордов/метрик/плана, пересчёт по событиям из Kafka.
+service AnalyticsService {
+  // Дашборд week|month.
+  rpc GetDashboard(GetDashboardRequest) returns (GetDashboardResponse) {
+    option (google.api.http) = {
+      get: "/v1/me/dashboard"
+    };
+  }
+
+  // Метрики за период.
+  rpc GetMetrics(GetMetricsRequest) returns (GetMetricsResponse) {
+    option (google.api.http) = {
+      get: "/v1/me/metrics"
+    };
+  }
+
+  // План на неделю.
+  rpc GetPlan(GetPlanRequest) returns (GetPlanResponse) {
+    option (google.api.http) = {
+      get: "/v1/me/plan"
+    };
+  }
+
+  // Пересчёт плана (служебная).
+  rpc RecomputePlan(RecomputePlanRequest) returns (RecomputePlanResponse) {
+    option (google.api.http) = {
+      post: "/v1/me/plan/recompute"
+      body: "*"
+    };
+  }
+
+  // Массовый пересчёт витрин (служебная).
+  rpc InternalRecompute(InternalRecomputeRequest) returns (InternalRecomputeResponse) {
+    option (google.api.http) = {
+      post: "/v1/internal/recompute"
+      body: "*"
+    };
+  }
+}
+
+

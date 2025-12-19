@@ -1,0 +1,12 @@
+packages:
+    github.com/artemch2003/analytics-service/internal/services/analyticsservice:
+        config:
+            dir: "{{.InterfaceDir}}/mocks"
+            filename: "mocks.go"
+            pkgname: "mocks"
+            structname: "{{.InterfaceName}}"
+        interfaces:
+            Storage:
+            Cache:
+
+

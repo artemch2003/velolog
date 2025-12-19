@@ -1,0 +1,13 @@
+packages:
+    github.com/artemch2003/activity-service/internal/services/activityservice:
+        config:
+            dir: "{{.InterfaceDir}}/mocks"
+            filename: "mocks.go"
+            pkgname: "mocks"
+            structname: "{{.InterfaceName}}"
+        interfaces:
+            Storage:
+            IdempotencyStore:
+            Producer:
+
+

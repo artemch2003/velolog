@@ -1,0 +1,116 @@
+syntax = "proto3";
+
+package activity.api.v1;
+
+option go_package = "github.com/artemch2003/activity-service/internal/pb/activity_api;activity_api";
+
+import "google/api/annotations.proto";
+import "models/activity_model.proto";
+
+message UpsertActivityRequest {
+  activity.models.v1.Activity activity = 1;
+  activity.models.v1.ActivityStreams streams = 2; // optional
+}
+
+message UpsertActivityResponse {
+  bool ok = 1;
+  string activity_id = 2;
+}
+
+message ImportActivitiesRequest {
+  string since = 1; // ISO-8601
+  repeated UpsertActivityRequest items = 2;
+}
+
+message ImportActivitiesResponse {
+  bool ok = 1;
+  int64 imported = 2;
+}
+
+message ListMyActivitiesRequest {
+  string athlete_id = 1;
+  string from = 2; // ISO-8601
+  string to = 3; // ISO-8601
+  activity.models.v1.ActivityType type = 4;
+  int64 limit = 5;
+  int64 offset = 6;
+}
+
+message ListMyActivitiesResponse {
+  repeated activity.models.v1.Activity items = 1;
+}
+
+message GetActivityRequest {
+  string activity_id = 1;
+}
+
+message GetActivityResponse {
+  activity.models.v1.Activity activity = 1;
+}
+
+message GetActivityStreamsRequest {
+  string activity_id = 1;
+  string keys = 2; // csv keys (hr,power_w,...)
+}
+
+message GetActivityStreamsResponse {
+  activity.models.v1.ActivityStreams streams = 1;
+}
+
+message ReplayRequest {
+  string activity_id = 1;
+}
+
+message ReplayResponse {
+  bool ok = 1;
+}
+
+// ActivityService — приём/хранение активностей и streams, публикация события activity.upsert.
+service ActivityService {
+  // Upsert одной активности.
+  rpc UpsertActivity(UpsertActivityRequest) returns (UpsertActivityResponse) {
+    option (google.api.http) = {
+      post: "/v1/activities"
+      body: "*"
+    };
+  }
+
+  // Пакетный импорт активностей.
+  rpc ImportActivities(ImportActivitiesRequest) returns (ImportActivitiesResponse) {
+    option (google.api.http) = {
+      post: "/v1/activities/import"
+      body: "*"
+    };
+  }
+
+  // Список активностей текущего спортсмена.
+  rpc ListMyActivities(ListMyActivitiesRequest) returns (ListMyActivitiesResponse) {
+    option (google.api.http) = {
+      get: "/v1/me/activities"
+    };
+  }
+
+  // Карточка активности.
+  rpc GetActivity(GetActivityRequest) returns (GetActivityResponse) {
+    option (google.api.http) = {
+      get: "/v1/activities/{activity_id}"
+    };
+  }
+
+  // Streams по активности (keys — опционально).
+  rpc GetActivityStreams(GetActivityStreamsRequest) returns (GetActivityStreamsResponse) {
+    option (google.api.http) = {
+      get: "/v1/activities/{activity_id}/streams"
+    };
+  }
+
+  // Повторная публикация activity.upsert для отладки аналитики.
+  rpc Replay(ReplayRequest) returns (ReplayResponse) {
+    option (google.api.http) = {
+      post: "/v1/internal/replay/{activity_id}"
+      body: "*"
+    };
+  }
+}
+
+

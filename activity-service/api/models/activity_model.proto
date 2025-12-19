@@ -1,0 +1,50 @@
+syntax = "proto3";
+
+package activity.models.v1;
+
+option go_package = "github.com/artemch2003/activity-service/internal/pb/models;models";
+
+// Activity type enum (учебный набор из ТЗ).
+enum ActivityType {
+  ACTIVITY_TYPE_UNSPECIFIED = 0;
+  ACTIVITY_TYPE_RIDE = 1;
+  ACTIVITY_TYPE_RUN = 2;
+  ACTIVITY_TYPE_SWIM = 3;
+  ACTIVITY_TYPE_STRENGTH = 4;
+  ACTIVITY_TYPE_OTHER = 5;
+}
+
+// Activity model.
+message Activity {
+  string activity_id = 1;
+  string athlete_id = 2;
+  ActivityType type = 3;
+  string name = 4;
+  string start_time = 5; // ISO-8601
+  int64 duration_sec = 6;
+  int64 distance_m = 7;
+  int64 elevation_m = 8;
+  int64 avg_hr = 9;
+  int64 max_hr = 10;
+  int64 avg_power_w = 11;
+  int64 max_power_w = 12;
+  int64 calories_kcal = 13;
+  string source = 14;
+  string idempotency_key = 15;
+  string created_at = 16;
+  string updated_at = 17;
+}
+
+// Streams payload (временные ряды).
+message ActivityStreams {
+  string activity_id = 1;
+  int64 sampling_sec = 2;
+  repeated int64 hr = 3;
+  repeated int64 power_w = 4;
+  repeated double speed_mps = 5;
+  repeated int64 cadence_rpm = 6;
+  repeated double altitude_m = 7;
+  repeated int64 t_sec = 8;
+}
+
+

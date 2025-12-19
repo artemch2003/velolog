@@ -1,0 +1,452 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "analytics_api/analytics.proto",
+    "version": "version not set"
+  },
+  "tags": [
+    {
+      "name": "AnalyticsService"
+    }
+  ],
+  "consumes": [
+    "application/json"
+  ],
+  "produces": [
+    "application/json"
+  ],
+  "paths": {
+    "/v1/internal/recompute": {
+      "post": {
+        "summary": "Массовый пересчёт витрин (служебная).",
+        "operationId": "AnalyticsService_InternalRecompute",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1InternalRecomputeResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1InternalRecomputeRequest"
+            }
+          }
+        ],
+        "tags": [
+          "AnalyticsService"
+        ]
+      }
+    },
+    "/v1/me/dashboard": {
+      "get": {
+        "summary": "Дашборд week|month.",
+        "operationId": "AnalyticsService_GetDashboard",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1GetDashboardResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "athleteId",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "range",
+            "description": "week|month",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "from",
+            "description": "ISO-8601",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "to",
+            "description": "ISO-8601",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "AnalyticsService"
+        ]
+      }
+    },
+    "/v1/me/metrics": {
+      "get": {
+        "summary": "Метрики за период.",
+        "operationId": "AnalyticsService_GetMetrics",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1GetMetricsResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "athleteId",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "AnalyticsService"
+        ]
+      }
+    },
+    "/v1/me/plan": {
+      "get": {
+        "summary": "План на неделю.",
+        "operationId": "AnalyticsService_GetPlan",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1GetPlanResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "athleteId",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "weekStart",
+            "description": "ISO-8601",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "AnalyticsService"
+        ]
+      }
+    },
+    "/v1/me/plan/recompute": {
+      "post": {
+        "summary": "Пересчёт плана (служебная).",
+        "operationId": "AnalyticsService_RecomputePlan",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1RecomputePlanResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1RecomputePlanRequest"
+            }
+          }
+        ],
+        "tags": [
+          "AnalyticsService"
+        ]
+      }
+    }
+  },
+  "definitions": {
+    "protobufAny": {
+      "type": "object",
+      "properties": {
+        "@type": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "rpcStatus": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "message": {
+          "type": "string"
+        },
+        "details": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/protobufAny"
+          }
+        }
+      }
+    },
+    "v1DashboardByDayItem": {
+      "type": "object",
+      "properties": {
+        "day": {
+          "type": "string",
+          "title": "YYYY-MM-DD"
+        },
+        "durationSec": {
+          "type": "string",
+          "format": "int64"
+        },
+        "load": {
+          "type": "number",
+          "format": "double"
+        }
+      }
+    },
+    "v1DashboardNote": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        }
+      }
+    },
+    "v1DashboardTotals": {
+      "type": "object",
+      "properties": {
+        "sessions": {
+          "type": "string",
+          "format": "int64"
+        },
+        "durationSec": {
+          "type": "string",
+          "format": "int64"
+        },
+        "distanceM": {
+          "type": "string",
+          "format": "int64"
+        },
+        "elevationM": {
+          "type": "string",
+          "format": "int64"
+        },
+        "load": {
+          "type": "number",
+          "format": "double"
+        }
+      }
+    },
+    "v1GetDashboardResponse": {
+      "type": "object",
+      "properties": {
+        "athleteId": {
+          "type": "string"
+        },
+        "range": {
+          "type": "string"
+        },
+        "from": {
+          "type": "string"
+        },
+        "to": {
+          "type": "string"
+        },
+        "totals": {
+          "$ref": "#/definitions/v1DashboardTotals"
+        },
+        "byDay": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1DashboardByDayItem"
+          }
+        },
+        "notes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1DashboardNote"
+          }
+        }
+      }
+    },
+    "v1GetMetricsResponse": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1Metric"
+          }
+        }
+      }
+    },
+    "v1GetPlanResponse": {
+      "type": "object",
+      "properties": {
+        "athleteId": {
+          "type": "string"
+        },
+        "weekStart": {
+          "type": "string"
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1PlanItem"
+          }
+        },
+        "generatedAt": {
+          "type": "string"
+        }
+      }
+    },
+    "v1InternalRecomputeRequest": {
+      "type": "object",
+      "properties": {
+        "athleteId": {
+          "type": "string"
+        },
+        "from": {
+          "type": "string"
+        },
+        "to": {
+          "type": "string"
+        }
+      }
+    },
+    "v1InternalRecomputeResponse": {
+      "type": "object",
+      "properties": {
+        "ok": {
+          "type": "boolean"
+        }
+      }
+    },
+    "v1Metric": {
+      "type": "object",
+      "properties": {
+        "metric": {
+          "type": "string"
+        },
+        "value": {
+          "type": "number",
+          "format": "double"
+        },
+        "unit": {
+          "type": "string"
+        },
+        "confidence": {
+          "type": "string"
+        },
+        "explanation": {
+          "type": "string"
+        },
+        "computedAt": {
+          "type": "string"
+        }
+      }
+    },
+    "v1PlanItem": {
+      "type": "object",
+      "properties": {
+        "day": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string"
+        },
+        "target": {
+          "type": "string"
+        },
+        "durationMin": {
+          "type": "string",
+          "format": "int64"
+        }
+      }
+    },
+    "v1RecomputePlanRequest": {
+      "type": "object",
+      "properties": {
+        "athleteId": {
+          "type": "string"
+        },
+        "weekStart": {
+          "type": "string"
+        }
+      }
+    },
+    "v1RecomputePlanResponse": {
+      "type": "object",
+      "properties": {
+        "ok": {
+          "type": "boolean"
+        }
+      }
+    }
+  }
+}

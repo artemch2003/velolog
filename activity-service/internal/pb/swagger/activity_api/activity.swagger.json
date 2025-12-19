@@ -1,0 +1,522 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "activity_api/activity.proto",
+    "version": "version not set"
+  },
+  "tags": [
+    {
+      "name": "ActivityService"
+    }
+  ],
+  "consumes": [
+    "application/json"
+  ],
+  "produces": [
+    "application/json"
+  ],
+  "paths": {
+    "/v1/activities": {
+      "post": {
+        "summary": "Upsert одной активности.",
+        "operationId": "ActivityService_UpsertActivity",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1UpsertActivityResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1UpsertActivityRequest"
+            }
+          }
+        ],
+        "tags": [
+          "ActivityService"
+        ]
+      }
+    },
+    "/v1/activities/import": {
+      "post": {
+        "summary": "Пакетный импорт активностей.",
+        "operationId": "ActivityService_ImportActivities",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ImportActivitiesResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1ImportActivitiesRequest"
+            }
+          }
+        ],
+        "tags": [
+          "ActivityService"
+        ]
+      }
+    },
+    "/v1/activities/{activityId}": {
+      "get": {
+        "summary": "Карточка активности.",
+        "operationId": "ActivityService_GetActivity",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1GetActivityResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "activityId",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "ActivityService"
+        ]
+      }
+    },
+    "/v1/activities/{activityId}/streams": {
+      "get": {
+        "summary": "Streams по активности (keys — опционально).",
+        "operationId": "ActivityService_GetActivityStreams",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1GetActivityStreamsResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "activityId",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "keys",
+            "description": "csv keys (hr,power_w,...)",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "ActivityService"
+        ]
+      }
+    },
+    "/v1/internal/replay/{activityId}": {
+      "post": {
+        "summary": "Повторная публикация activity.upsert для отладки аналитики.",
+        "operationId": "ActivityService_Replay",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ReplayResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "activityId",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/ActivityServiceReplayBody"
+            }
+          }
+        ],
+        "tags": [
+          "ActivityService"
+        ]
+      }
+    },
+    "/v1/me/activities": {
+      "get": {
+        "summary": "Список активностей текущего спортсмена.",
+        "operationId": "ActivityService_ListMyActivities",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ListMyActivitiesResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "athleteId",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "from",
+            "description": "ISO-8601",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "to",
+            "description": "ISO-8601",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "enum": [
+              "ACTIVITY_TYPE_UNSPECIFIED",
+              "ACTIVITY_TYPE_RIDE",
+              "ACTIVITY_TYPE_RUN",
+              "ACTIVITY_TYPE_SWIM",
+              "ACTIVITY_TYPE_STRENGTH",
+              "ACTIVITY_TYPE_OTHER"
+            ],
+            "default": "ACTIVITY_TYPE_UNSPECIFIED"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "format": "int64"
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "format": "int64"
+          }
+        ],
+        "tags": [
+          "ActivityService"
+        ]
+      }
+    }
+  },
+  "definitions": {
+    "ActivityServiceReplayBody": {
+      "type": "object"
+    },
+    "protobufAny": {
+      "type": "object",
+      "properties": {
+        "@type": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "rpcStatus": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "message": {
+          "type": "string"
+        },
+        "details": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/protobufAny"
+          }
+        }
+      }
+    },
+    "v1Activity": {
+      "type": "object",
+      "properties": {
+        "activityId": {
+          "type": "string"
+        },
+        "athleteId": {
+          "type": "string"
+        },
+        "type": {
+          "$ref": "#/definitions/v1ActivityType"
+        },
+        "name": {
+          "type": "string"
+        },
+        "startTime": {
+          "type": "string",
+          "title": "ISO-8601"
+        },
+        "durationSec": {
+          "type": "string",
+          "format": "int64"
+        },
+        "distanceM": {
+          "type": "string",
+          "format": "int64"
+        },
+        "elevationM": {
+          "type": "string",
+          "format": "int64"
+        },
+        "avgHr": {
+          "type": "string",
+          "format": "int64"
+        },
+        "maxHr": {
+          "type": "string",
+          "format": "int64"
+        },
+        "avgPowerW": {
+          "type": "string",
+          "format": "int64"
+        },
+        "maxPowerW": {
+          "type": "string",
+          "format": "int64"
+        },
+        "caloriesKcal": {
+          "type": "string",
+          "format": "int64"
+        },
+        "source": {
+          "type": "string"
+        },
+        "idempotencyKey": {
+          "type": "string"
+        },
+        "createdAt": {
+          "type": "string"
+        },
+        "updatedAt": {
+          "type": "string"
+        }
+      },
+      "description": "Activity model."
+    },
+    "v1ActivityStreams": {
+      "type": "object",
+      "properties": {
+        "activityId": {
+          "type": "string"
+        },
+        "samplingSec": {
+          "type": "string",
+          "format": "int64"
+        },
+        "hr": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "int64"
+          }
+        },
+        "powerW": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "int64"
+          }
+        },
+        "speedMps": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "format": "double"
+          }
+        },
+        "cadenceRpm": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "int64"
+          }
+        },
+        "altitudeM": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "format": "double"
+          }
+        },
+        "tSec": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "int64"
+          }
+        }
+      },
+      "description": "Streams payload (временные ряды)."
+    },
+    "v1ActivityType": {
+      "type": "string",
+      "enum": [
+        "ACTIVITY_TYPE_UNSPECIFIED",
+        "ACTIVITY_TYPE_RIDE",
+        "ACTIVITY_TYPE_RUN",
+        "ACTIVITY_TYPE_SWIM",
+        "ACTIVITY_TYPE_STRENGTH",
+        "ACTIVITY_TYPE_OTHER"
+      ],
+      "default": "ACTIVITY_TYPE_UNSPECIFIED",
+      "description": "Activity type enum (учебный набор из ТЗ)."
+    },
+    "v1GetActivityResponse": {
+      "type": "object",
+      "properties": {
+        "activity": {
+          "$ref": "#/definitions/v1Activity"
+        }
+      }
+    },
+    "v1GetActivityStreamsResponse": {
+      "type": "object",
+      "properties": {
+        "streams": {
+          "$ref": "#/definitions/v1ActivityStreams"
+        }
+      }
+    },
+    "v1ImportActivitiesRequest": {
+      "type": "object",
+      "properties": {
+        "since": {
+          "type": "string",
+          "title": "ISO-8601"
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1UpsertActivityRequest"
+          }
+        }
+      }
+    },
+    "v1ImportActivitiesResponse": {
+      "type": "object",
+      "properties": {
+        "ok": {
+          "type": "boolean"
+        },
+        "imported": {
+          "type": "string",
+          "format": "int64"
+        }
+      }
+    },
+    "v1ListMyActivitiesResponse": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1Activity"
+          }
+        }
+      }
+    },
+    "v1ReplayResponse": {
+      "type": "object",
+      "properties": {
+        "ok": {
+          "type": "boolean"
+        }
+      }
+    },
+    "v1UpsertActivityRequest": {
+      "type": "object",
+      "properties": {
+        "activity": {
+          "$ref": "#/definitions/v1Activity"
+        },
+        "streams": {
+          "$ref": "#/definitions/v1ActivityStreams",
+          "title": "optional"
+        }
+      }
+    },
+    "v1UpsertActivityResponse": {
+      "type": "object",
+      "properties": {
+        "ok": {
+          "type": "boolean"
+        },
+        "activityId": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

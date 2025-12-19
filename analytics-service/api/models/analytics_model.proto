@@ -1,0 +1,42 @@
+syntax = "proto3";
+
+package analytics.models.v1;
+
+option go_package = "github.com/artemch2003/analytics-service/internal/pb/models;models";
+
+message DashboardTotals {
+  int64 sessions = 1;
+  int64 duration_sec = 2;
+  int64 distance_m = 3;
+  int64 elevation_m = 4;
+  double load = 5;
+}
+
+message DashboardByDayItem {
+  string day = 1; // YYYY-MM-DD
+  int64 duration_sec = 2;
+  double load = 3;
+}
+
+message DashboardNote {
+  string type = 1;
+  string text = 2;
+}
+
+message Metric {
+  string metric = 1;
+  double value = 2;
+  string unit = 3;
+  string confidence = 4;
+  string explanation = 5;
+  string computed_at = 6;
+}
+
+message PlanItem {
+  string day = 1;
+  string type = 2;
+  string target = 3;
+  int64 duration_min = 4;
+}
+
+
