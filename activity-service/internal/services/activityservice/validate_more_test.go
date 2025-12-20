@@ -93,5 +93,3 @@ func TestValidateUpsert_StreamsActivityIDEmptyIsFilled(t *testing.T) {
 	require.NotNil(t, streams)
 	require.Equal(t, "act_1", streams.ActivityID)
 }
-
-

@@ -36,5 +36,3 @@ func TestActivityService_PingGuard_AllMethods(t *testing.T) {
 	})
 	require.Error(t, err)
 }
-
-

@@ -37,5 +37,3 @@ func TestRedisIdempotencyStore_MethodsCovered(t *testing.T) {
 	_, err = s.SetNX(ctx, "k", "v", time.Second)
 	require.Error(t, err)
 }
-
-

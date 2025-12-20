@@ -35,5 +35,3 @@ func (s *Store) Close() error {
 func (s *Store) Client() *redis.Client {
 	return s.client
 }
-
-
