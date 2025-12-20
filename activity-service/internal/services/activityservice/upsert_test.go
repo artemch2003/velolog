@@ -122,77 +122,89 @@ func TestUpsertActivity_RedisGetError(t *testing.T) {
 	require.Contains(t, err.Error(), "redis get idempotency")
 }
 
-func TestUpsertActivity_StorageErrors(t *testing.T) {
+func TestUpsertActivity_StorageError_GetIngestionKey(t *testing.T) {
 	ctx := context.Background()
 
-	t.Run("GetIngestionKey error", func(t *testing.T) {
-		st := new(mocks.Storage)
-		idem := new(mocks.IdempotencyStore)
-		prod := new(mocks.Producer)
-		svc := NewActivityService(ctx, st, idem, prod, 24)
+	st := new(mocks.Storage)
+	idem := new(mocks.IdempotencyStore)
+	prod := new(mocks.Producer)
+	svc := NewActivityService(ctx, st, idem, prod, 24)
 
-		idem.On("Get", mock.Anything, "idem:ingest:ath_1:k1").Return("", redis.Nil).Once()
-		st.On("GetIngestionKey", mock.Anything, "ath_1", "k1").Return("", false, errors.New("db err")).Once()
+	idem.On("Get", mock.Anything, "idem:ingest:ath_1:k1").Return("", redis.Nil).Once()
+	st.On("GetIngestionKey", mock.Anything, "ath_1", "k1").Return("", false, errors.New("db err")).Once()
 
-		_, err := svc.UpsertActivity(ctx, models.UpsertActivityInput{
-			Activity: models.Activity{
-				ActivityID:     "act_1",
-				AthleteID:      "ath_1",
-				Type:           models.ActivityTypeRide,
-				StartTime:      "2025-12-19T00:00:00Z",
-				DurationSec:    1,
-				IdempotencyKey: "k1",
-			},
-		})
-		require.Error(t, err)
+	_, err := svc.UpsertActivity(ctx, models.UpsertActivityInput{
+		Activity: models.Activity{
+			ActivityID:     "act_1",
+			AthleteID:      "ath_1",
+			Type:           models.ActivityTypeRide,
+			StartTime:      "2025-12-19T00:00:00Z",
+			DurationSec:    1,
+			IdempotencyKey: "k1",
+		},
 	})
+	require.Error(t, err)
+	requireNoCall(t, st.Calls, "UpsertActivityAndStreams")
+	requireNoCall(t, prod.Calls, "PublishActivityUpsert")
+}
 
-	t.Run("UpsertActivityAndStreams error", func(t *testing.T) {
-		st := new(mocks.Storage)
-		idem := new(mocks.IdempotencyStore)
-		prod := new(mocks.Producer)
-		svc := NewActivityService(ctx, st, idem, prod, 24)
+func TestUpsertActivity_StorageError_UpsertActivityAndStreams(t *testing.T) {
+	ctx := context.Background()
+	st := new(mocks.Storage)
+	idem := new(mocks.IdempotencyStore)
+	prod := new(mocks.Producer)
+	svc := NewActivityService(ctx, st, idem, prod, 24)
 
-		idem.On("Get", mock.Anything, "idem:ingest:ath_1:k1").Return("", redis.Nil).Once()
-		st.On("GetIngestionKey", mock.Anything, "ath_1", "k1").Return("", false, nil).Once()
-		st.On("UpsertActivityAndStreams", mock.Anything, matchActivityRow("act_1", "ath_1", "Ride"), (*pgstorage.StreamsRow)(nil)).Return(errors.New("insert err")).Once()
+	idem.On("Get", mock.Anything, "idem:ingest:ath_1:k1").Return("", redis.Nil).Once()
+	st.On("GetIngestionKey", mock.Anything, "ath_1", "k1").Return("", false, nil).Once()
+	st.On("UpsertActivityAndStreams", mock.Anything, mock.Anything, (*pgstorage.StreamsRow)(nil)).Return(errors.New("insert err")).Once()
 
-		_, err := svc.UpsertActivity(ctx, models.UpsertActivityInput{
-			Activity: models.Activity{
-				ActivityID:     "act_1",
-				AthleteID:      "ath_1",
-				Type:           models.ActivityTypeRide,
-				StartTime:      "2025-12-19T00:00:00Z",
-				DurationSec:    1,
-				IdempotencyKey: "k1",
-			},
-		})
-		require.Error(t, err)
+	_, err := svc.UpsertActivity(ctx, models.UpsertActivityInput{
+		Activity: models.Activity{
+			ActivityID:     "act_1",
+			AthleteID:      "ath_1",
+			Type:           models.ActivityTypeRide,
+			StartTime:      "2025-12-19T00:00:00Z",
+			DurationSec:    1,
+			IdempotencyKey: "k1",
+		},
 	})
+	require.Error(t, err)
 
-	t.Run("PutIngestionKey error", func(t *testing.T) {
-		st := new(mocks.Storage)
-		idem := new(mocks.IdempotencyStore)
-		prod := new(mocks.Producer)
-		svc := NewActivityService(ctx, st, idem, prod, 24)
+	call := requireSingleCall(t, st.Calls, "UpsertActivityAndStreams")
+	requireActivityRowArg(t, call.Arguments.Get(1), "act_1", "ath_1", "Ride")
+	requireNilStreamsRowArg(t, call.Arguments.Get(2))
+	requireNoCall(t, prod.Calls, "PublishActivityUpsert")
+}
 
-		idem.On("Get", mock.Anything, "idem:ingest:ath_1:k1").Return("", redis.Nil).Once()
-		st.On("GetIngestionKey", mock.Anything, "ath_1", "k1").Return("", false, nil).Once()
-		st.On("UpsertActivityAndStreams", mock.Anything, matchActivityRow("act_1", "ath_1", "Ride"), (*pgstorage.StreamsRow)(nil)).Return(nil).Once()
-		st.On("PutIngestionKey", mock.Anything, "ath_1", "k1", "act_1").Return(errors.New("put err")).Once()
+func TestUpsertActivity_StorageError_PutIngestionKey(t *testing.T) {
+	ctx := context.Background()
+	st := new(mocks.Storage)
+	idem := new(mocks.IdempotencyStore)
+	prod := new(mocks.Producer)
+	svc := NewActivityService(ctx, st, idem, prod, 24)
 
-		_, err := svc.UpsertActivity(ctx, models.UpsertActivityInput{
-			Activity: models.Activity{
-				ActivityID:     "act_1",
-				AthleteID:      "ath_1",
-				Type:           models.ActivityTypeRide,
-				StartTime:      "2025-12-19T00:00:00Z",
-				DurationSec:    1,
-				IdempotencyKey: "k1",
-			},
-		})
-		require.Error(t, err)
+	idem.On("Get", mock.Anything, "idem:ingest:ath_1:k1").Return("", redis.Nil).Once()
+	st.On("GetIngestionKey", mock.Anything, "ath_1", "k1").Return("", false, nil).Once()
+	st.On("UpsertActivityAndStreams", mock.Anything, mock.Anything, (*pgstorage.StreamsRow)(nil)).Return(nil).Once()
+	st.On("PutIngestionKey", mock.Anything, "ath_1", "k1", "act_1").Return(errors.New("put err")).Once()
+
+	_, err := svc.UpsertActivity(ctx, models.UpsertActivityInput{
+		Activity: models.Activity{
+			ActivityID:     "act_1",
+			AthleteID:      "ath_1",
+			Type:           models.ActivityTypeRide,
+			StartTime:      "2025-12-19T00:00:00Z",
+			DurationSec:    1,
+			IdempotencyKey: "k1",
+		},
 	})
+	require.Error(t, err)
+
+	call := requireSingleCall(t, st.Calls, "UpsertActivityAndStreams")
+	requireActivityRowArg(t, call.Arguments.Get(1), "act_1", "ath_1", "Ride")
+	requireNilStreamsRowArg(t, call.Arguments.Get(2))
+	requireNoCall(t, prod.Calls, "PublishActivityUpsert")
 }
 
 func TestUpsertActivity_Idempotency_RedisHit(t *testing.T) {
@@ -256,15 +268,12 @@ func TestUpsertActivity_HappyPath_WithStreams(t *testing.T) {
 	idem.On("Get", mock.Anything, "idem:ingest:ath_1:k1").Return("", redis.Nil).Once()
 	st.On("GetIngestionKey", mock.Anything, "ath_1", "k1").Return("", false, nil).Once()
 
-	st.On("UpsertActivityAndStreams", mock.Anything,
-		matchActivityRow("act_1", "ath_1", "Ride"),
-		matchStreamsRow("act_1"),
-	).Return(nil).Once()
+	st.On("UpsertActivityAndStreams", mock.Anything, mock.Anything, mock.Anything).Return(nil).Once()
 
 	st.On("PutIngestionKey", mock.Anything, "ath_1", "k1", "act_1").Return(nil).Once()
 	idem.On("Set", mock.Anything, "idem:ingest:ath_1:k1", "act_1", svc.idemIngestTTL).Return(nil).Once()
 
-	prod.On("PublishActivityUpsert", mock.Anything, matchAnyEvent("ath_1", "act_1")).Return(nil).Once()
+	prod.On("PublishActivityUpsert", mock.Anything, mock.Anything).Return(nil).Once()
 
 	id, err := svc.UpsertActivity(ctx, models.UpsertActivityInput{
 		Activity: models.Activity{
@@ -291,6 +300,13 @@ func TestUpsertActivity_HappyPath_WithStreams(t *testing.T) {
 	})
 	require.NoError(t, err)
 	require.Equal(t, "act_1", id)
+
+	upsertCall := requireSingleCall(t, st.Calls, "UpsertActivityAndStreams")
+	requireActivityRowArg(t, upsertCall.Arguments.Get(1), "act_1", "ath_1", "Ride")
+	requireStreamsRowArg(t, upsertCall.Arguments.Get(2), "act_1")
+
+	prodCall := requireSingleCall(t, prod.Calls, "PublishActivityUpsert")
+	requireActivityUpsertEventArg(t, prodCall.Arguments.Get(1), "ath_1", "act_1")
 }
 
 func TestUpsertActivity_ProducerError(t *testing.T) {
@@ -303,11 +319,11 @@ func TestUpsertActivity_ProducerError(t *testing.T) {
 
 	idem.On("Get", mock.Anything, "idem:ingest:ath_1:k1").Return("", redis.Nil).Once()
 	st.On("GetIngestionKey", mock.Anything, "ath_1", "k1").Return("", false, nil).Once()
-	st.On("UpsertActivityAndStreams", mock.Anything, matchActivityRow("act_1", "ath_1", "Ride"), (*pgstorage.StreamsRow)(nil)).Return(nil).Once()
+	st.On("UpsertActivityAndStreams", mock.Anything, mock.Anything, (*pgstorage.StreamsRow)(nil)).Return(nil).Once()
 	st.On("PutIngestionKey", mock.Anything, "ath_1", "k1", "act_1").Return(nil).Once()
 	idem.On("Set", mock.Anything, "idem:ingest:ath_1:k1", "act_1", svc.idemIngestTTL).Return(nil).Once()
 
-	prod.On("PublishActivityUpsert", mock.Anything, matchAnyEvent("ath_1", "act_1")).Return(errors.New("kafka down")).Once()
+	prod.On("PublishActivityUpsert", mock.Anything, mock.Anything).Return(errors.New("kafka down")).Once()
 
 	_, err := svc.UpsertActivity(ctx, models.UpsertActivityInput{
 		Activity: models.Activity{
@@ -321,4 +337,11 @@ func TestUpsertActivity_ProducerError(t *testing.T) {
 	})
 	require.Error(t, err)
 	require.Contains(t, err.Error(), "publish kafka event")
+
+	upsertCall := requireSingleCall(t, st.Calls, "UpsertActivityAndStreams")
+	requireActivityRowArg(t, upsertCall.Arguments.Get(1), "act_1", "ath_1", "Ride")
+	requireNilStreamsRowArg(t, upsertCall.Arguments.Get(2))
+
+	prodCall := requireSingleCall(t, prod.Calls, "PublishActivityUpsert")
+	requireActivityUpsertEventArg(t, prodCall.Arguments.Get(1), "ath_1", "act_1")
 }

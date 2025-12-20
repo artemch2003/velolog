@@ -3,6 +3,7 @@ package activityservice
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"testing"
 
 	"github.com/artemch2003/activity-service/internal/services/activityservice/mocks"
@@ -48,4 +49,16 @@ func TestGetStreams_SuccessAndValidation(t *testing.T) {
 	require.Equal(t, "act_1", s.ActivityID)
 	require.Equal(t, int64(1), s.SamplingSec)
 	require.Equal(t, []int64{120, 121}, s.Hr)
+}
+
+func TestGetStreams_StorageError(t *testing.T) {
+	ctx := context.Background()
+	st := new(mocks.Storage)
+	idem := new(mocks.IdempotencyStore)
+	prod := new(mocks.Producer)
+	svc := NewActivityService(ctx, st, idem, prod, 24)
+
+	st.On("GetStreams", mock.Anything, "act_1").Return((*pgstorage.StreamsRow)(nil), errors.New("db down")).Once()
+	_, err := svc.GetStreams(ctx, "act_1")
+	require.Error(t, err)
 }

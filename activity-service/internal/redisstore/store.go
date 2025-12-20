@@ -22,6 +22,12 @@ func New(addr string, db int) (*Store, error) {
 	return &Store{client: c}, nil
 }
 
+// NewWithClient позволяет создавать Store с уже готовым redis client.
+// Удобно для unit-тестов и DI (без обязательного Ping в конструкторе).
+func NewWithClient(client *redis.Client) *Store {
+	return &Store{client: client}
+}
+
 func (s *Store) Close() error {
 	return s.client.Close()
 }

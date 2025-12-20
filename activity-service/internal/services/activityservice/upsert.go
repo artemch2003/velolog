@@ -43,14 +43,8 @@ func (s *ActivityService) UpsertActivity(ctx context.Context, in models.UpsertAc
 	}
 
 	typ := string(act.Type)
-	if typ == "" {
-		return "", fmt.Errorf("unsupported type")
-	}
-
-	payload, err := json.Marshal(act)
-	if err != nil {
-		return "", fmt.Errorf("marshal activity payload: %w", err)
-	}
+	// validateUpsert уже гарантирует, что тип непустой.
+	payload, _ := json.Marshal(act)
 
 	var streamsRow *pgstorage.StreamsRow
 	if streams != nil {

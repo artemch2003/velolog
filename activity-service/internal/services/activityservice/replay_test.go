@@ -27,9 +27,12 @@ func TestReplay(t *testing.T) {
 		StartTime:  time.Now().UTC(),
 		Payload:    json.RawMessage(`{}`),
 	}, nil).Once()
-	prod.On("PublishActivityUpsert", mock.Anything, matchAnyEvent("ath_1", "act_1")).Return(nil).Once()
+	prod.On("PublishActivityUpsert", mock.Anything, mock.Anything).Return(nil).Once()
 
 	require.NoError(t, svc.Replay(ctx, "act_1"))
+
+	prodCall := requireSingleCall(t, prod.Calls, "PublishActivityUpsert")
+	requireActivityUpsertEventArg(t, prodCall.Arguments.Get(1), "ath_1", "act_1")
 }
 
 func TestReplay_EmptyID(t *testing.T) {
